@@ -1,0 +1,50 @@
+name: "Example: Next.js CSRF scan in CI"
+
+# Copy this into your own repo's .github/workflows/ directory. Configure
+# these secrets:
+#   APP_URL            - your deployed app URL, e.g. https://staging.app.com
+#   APP_COOKIE_HEADER  - a logged-in user's full Cookie header for the staging env
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      contents: read
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install scanner
+        run: pip install valtik-nextjs-csrf-scanner
+
+      - name: Run CSRF scan (SARIF output)
+        run: |
+          nextjs-csrf-scanner \
+            --url "${{ secrets.APP_URL }}" \
+            --cookie-header "${{ secrets.APP_COOKIE_HEADER }}" \
+            --format sarif \
+            --out findings.sarif \
+            --ci
+
+      - name: Upload SARIF to GitHub Code Scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: findings.sarif
+          category: nextjs-csrf
+
+      - name: Upload artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: csrf-scan-report
+          path: findings.sarif

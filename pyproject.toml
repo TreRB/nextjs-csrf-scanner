@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "valtik-nextjs-csrf-scanner"
-version = "0.1.0"
-description = "Probe Next.js App Router /api routes for cross-site state-changing requests. Finds account-deletion and mass-assignment endpoints that trust the session cookie alone."
+version = "0.2.0"
+description = "Probe Next.js App Router /api routes for cross-site state-changing requests. Severity classification, differential probing, CORS + SameSite analysis, SARIF output, PoC HTML generation. Finds account-deletion and mass-assignment endpoints that trust the session cookie alone."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
